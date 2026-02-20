@@ -1,28 +1,24 @@
-# Реализуйте простую систему управления товарами.
-#
-# Модель SProduct (name str , price int).
-#
-# Эндпоинт POST /products: возвращает созданный товар и статус 201 (Created).
-#
-# Эндпоинт GET /products: возвращает список (пустой) и статус 200 (OK). Использование status.HTTP_200_OK делает код понятнее, хотя это и дефолтное значение.
-#
-# Задача:
-# Напишите оба эндпоинта, явно прописав status_code через константы модуля status.
+from fastapi import FastAPI,HTTPException, status
 
-from fastapi import FastAPI, status
-from pydantic import BaseModel
-
-class SProduct(BaseModel):
-    name: str
-    price: int
+warehouse = {
+    1: {"name": "Apple", "stock": 10},
+    2: {"name": "Banana", "stock": 5}
+}
 
 app = FastAPI()
-products = []
 
-@app.post("/products", status_code=status.HTTP_201_CREATED)
-def aboba(product: SProduct):
-    return product
+@app.post("/buy/{product_id}")
+async def popka(product_id: int, count: int):
+    if not product_id in warehouse:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Product not found"
+        )
+    elif count > warehouse[product_id]["stock"]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Not enough stock"
+        )
 
-@app.get("/products", status_code=status.HTTP_200_OK)
-def aaa():
-    return products
+    warehouse[product_id]["stock"] -= 1
+    return {"msg": "Bought!"}
