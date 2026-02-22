@@ -1,7 +1,5 @@
 from pydantic import BaseModel
 
-from pydantic import BaseModel
-
 # 1. Базовый класс (общие поля)
 class STaskBase(BaseModel):
     name: str

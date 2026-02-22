@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, status
-from schemas import STask, STaskAdd
+from schemas.task import STask, STaskAdd
 
 router = APIRouter(prefix="/tasks", tags=["Задачи"])
 

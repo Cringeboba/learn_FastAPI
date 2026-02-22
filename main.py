@@ -1,5 +1,5 @@
-from fastapi import FastAPI, HTTPException, status
-from router import router as tasks_router
+from fastapi import FastAPI
+from routers.task import router as tasks_router
 
 app = FastAPI()
 
