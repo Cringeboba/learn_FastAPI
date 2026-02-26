@@ -1,2 +1,3 @@
 .venv\Scripts\activate - перейти в виртуальное окружение
 uvicorn main:app --reload - запустить сервер
+pip freeze > requirements.txt - создание зависимостей

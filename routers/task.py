@@ -1,37 +1,23 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter
+from typing import Annotated
+
+from database import SessionDep
 from schemas.task import STask, STaskAdd
+from repository.task import TaskRepository
 
 router = APIRouter(prefix="/tasks", tags=["Задачи"])
 
-tasks = []
-
 @router.post("", response_model=STask)
-async def create_task(task: STaskAdd):
-    task_dict = task.model_dump()
-    task_id = len(tasks) + 1
-    task_dict["id"] = task_id
-    tasks.append(task_dict)
-    return task_dict
+async def create_task(
+    task: STaskAdd,
+    session: SessionDep,
+):
+    task_model = await TaskRepository.add_one(task, session)
+    return task_model
 
-@router.get("/{task_id}")
-async def get_task(task_id: int):
-    for task in tasks:
-        if task["id"] == task_id:
-            return task
-
-    raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND,
-        detail = f"Задача с ID {task_id} не найдена"
-    )
-
-@router.delete("/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_task(task_id: int):
-    for index, task in enumerate(tasks):
-        if task["id"] == task_id:
-            del tasks[index]
-            return
-
-    raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND,
-        detail="Задача не найдена"
-    )
+@router.get("", response_model=list[STask])
+async def get_tasks(
+    session: SessionDep,
+):
+    tasks = await TaskRepository.find_all(session)
+    return tasks
